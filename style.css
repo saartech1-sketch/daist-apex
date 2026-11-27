@@ -391,3 +391,7 @@ textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; r
     padding: 6px 16px !important;
     min-height: 38px !important;
 }
+
+.t-Footer {
+    display: none;
+}
