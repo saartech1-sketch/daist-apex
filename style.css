@@ -395,3 +395,15 @@ textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; r
 .t-Footer {
     display: none;
 }
+
+h1:has(.trophy-icon) {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.trophy-icon {
+    color: #D4A017;
+    font-size: inherit !important;
+    line-height: 1;
+}
