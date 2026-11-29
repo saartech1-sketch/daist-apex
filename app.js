@@ -182,6 +182,39 @@ let editingFunctionSource = null;
 let draftTemplateKind = 'action';
 let hints = [];
 let revealedHintCount = 0;
+let playPressesSinceHint = 0;
+let hintButton = null;
+
+function updateHintButton() {
+  if (!hintButton) return;
+
+  const nextHint = hints[revealedHintCount];
+  const hintAvailable = Boolean(nextHint && playPressesSinceHint >= nextHint.plays);
+  const previousHintsAvailable = revealedHintCount > 0;
+  hintButton.hidden = hints.length === 0;
+  hintButton.disabled = !hintAvailable && !previousHintsAvailable;
+  hintButton.classList.toggle('hint-trigger--available', hintAvailable);
+
+  let label;
+  if (hintAvailable) {
+    label = `Show hint ${revealedHintCount + 1} of ${hints.length}`;
+  } else if (nextHint) {
+    const playsRemaining = nextHint.plays - playPressesSinceHint;
+    label = previousHintsAvailable
+      ? `Review hints; play ${playsRemaining} more time${playsRemaining === 1 ? '' : 's'} for the next hint`
+      : `Play ${playsRemaining} more time${playsRemaining === 1 ? '' : 's'} to unlock a hint`;
+  } else {
+    label = 'Review revealed hints';
+  }
+
+  hintButton.setAttribute('aria-label', label);
+  hintButton.title = label;
+}
+
+function recordPlayPress() {
+  playPressesSinceHint++;
+  updateHintButton();
+}
 
 function loadStored(key, fallback) {
   try {
@@ -327,7 +360,7 @@ function resetWorld(clearMemory = true) {
 function initializeHints() {
   const wrapper = document.createElement('div');
   wrapper.className = 'hint-world';
-  const hintButton = document.createElement('button');
+  hintButton = document.createElement('button');
   hintButton.type = 'button';
   hintButton.className = 'hint-trigger';
   hintButton.hidden = true;
@@ -379,16 +412,14 @@ function initializeHints() {
   }
 
   hintButton.addEventListener('click', () => {
-    if (revealedHintCount < hints.length) revealedHintCount++;
+    const nextHint = hints[revealedHintCount];
+    if (nextHint && playPressesSinceHint >= nextHint.plays) {
+      revealedHintCount++;
+      playPressesSinceHint = 0;
+    }
     renderMessages();
-    hintButton.classList.toggle('hint-trigger--available', revealedHintCount < hints.length);
-    const remaining = hints.length - revealedHintCount;
-    hintButton.setAttribute(
-      'aria-label',
-      remaining > 0 ? `Show next hint; ${remaining} remaining` : 'Review revealed hints',
-    );
-    hintButton.title = remaining > 0 ? `${remaining} hint${remaining === 1 ? '' : 's'} remaining` : 'Review hints';
-    dialog.showModal();
+    updateHintButton();
+    if (revealedHintCount > 0) dialog.showModal();
   });
 
   window.parent.apex.server.process('LOAD_HINTS', {}, { dataType: 'text' })
@@ -398,6 +429,9 @@ function initializeHints() {
         !hint
         || !Number.isInteger(Number(hint.hintNumber))
         || Number(hint.hintNumber) < 1
+        || hint.plays == null
+        || !Number.isInteger(Number(hint.plays))
+        || Number(hint.plays) < 0
         || typeof hint.hint !== 'string'
         || !hint.hint.trim()
       ))) {
@@ -405,14 +439,10 @@ function initializeHints() {
       }
       hints = loadedHints.map((hint) => ({
         hintNumber: Number(hint.hintNumber),
+        plays: Number(hint.plays),
         hint: hint.hint,
       }));
-      hintButton.hidden = hints.length === 0;
-      hintButton.classList.toggle('hint-trigger--available', hints.length > 0);
-      if (hints.length > 0) {
-        hintButton.setAttribute('aria-label', `Show hint 1 of ${hints.length}`);
-        hintButton.title = `Show hint 1 of ${hints.length}`;
-      }
+      updateHintButton();
     })
     .catch((error) => addLog(`Hints could not be loaded: ${error.message}`, 'error'));
 }
@@ -1390,7 +1420,10 @@ function deleteEditingFunction() {
 
 // ---------- Wiring ----------
 
-el.run.addEventListener('click', run);
+el.run.addEventListener('click', () => {
+  if (!running) recordPlayPress();
+  run();
+});
 el.step.addEventListener('click', step);
 el.reset.addEventListener('click', resetWorld);
 el.addFunction.addEventListener('click', openNewFunctionDialog);
