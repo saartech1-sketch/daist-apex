@@ -180,6 +180,8 @@ const showInactiveByKind = { action: false, variable: false };
 let editingFunctionName = null;
 let editingFunctionSource = null;
 let draftTemplateKind = 'action';
+let hints = [];
+let revealedHintCount = 0;
 
 function loadStored(key, fallback) {
   try {
@@ -320,6 +322,99 @@ function resetWorld(clearMemory = true) {
   updateWorldValues();
   if (clearMemory) sandbox.reset().catch((err) => addLog(`Sandbox reset failed: ${err.message}`, 'error'));
   updateStatus();
+}
+
+function initializeHints() {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'hint-world';
+  const hintButton = document.createElement('button');
+  hintButton.type = 'button';
+  hintButton.className = 'hint-trigger';
+  hintButton.hidden = true;
+  hintButton.setAttribute('aria-label', 'Show a hint');
+  hintButton.title = 'Show a hint';
+  const turtle = document.createElement('img');
+  turtle.src = assetUrl('turtle.jpg');
+  turtle.alt = '';
+  hintButton.append(turtle);
+
+  const dialog = document.createElement('dialog');
+  dialog.className = 'hint-dialog';
+  dialog.setAttribute('aria-labelledby', 'hint-dialog-title');
+  const heading = document.createElement('div');
+  heading.className = 'hint-dialog-heading';
+  const title = document.createElement('h2');
+  title.id = 'hint-dialog-title';
+  title.textContent = 'Turtle hints';
+  const closeForm = document.createElement('form');
+  closeForm.method = 'dialog';
+  const closeButton = document.createElement('button');
+  closeButton.type = 'submit';
+  closeButton.setAttribute('aria-label', 'Close hints');
+  closeButton.textContent = '×';
+  closeForm.append(closeButton);
+  heading.append(title, closeForm);
+  const messages = document.createElement('ol');
+  messages.className = 'hint-messages';
+  messages.setAttribute('aria-live', 'polite');
+  dialog.append(heading, messages);
+
+  const parent = el.canvas.parentElement;
+  parent.insertBefore(wrapper, el.canvas);
+  wrapper.append(el.canvas, hintButton);
+  document.body.append(dialog);
+
+  function renderMessages() {
+    messages.replaceChildren();
+    hints.slice(0, revealedHintCount).forEach((hint) => {
+      const message = document.createElement('li');
+      message.className = 'hint-message';
+      const sender = document.createElement('strong');
+      sender.textContent = `Turtle Guide · Hint ${hint.hintNumber}`;
+      const text = document.createElement('p');
+      text.textContent = hint.hint;
+      message.append(sender, text);
+      messages.append(message);
+    });
+  }
+
+  hintButton.addEventListener('click', () => {
+    if (revealedHintCount < hints.length) revealedHintCount++;
+    renderMessages();
+    hintButton.classList.toggle('hint-trigger--available', revealedHintCount < hints.length);
+    const remaining = hints.length - revealedHintCount;
+    hintButton.setAttribute(
+      'aria-label',
+      remaining > 0 ? `Show next hint; ${remaining} remaining` : 'Review revealed hints',
+    );
+    hintButton.title = remaining > 0 ? `${remaining} hint${remaining === 1 ? '' : 's'} remaining` : 'Review hints';
+    dialog.showModal();
+  });
+
+  window.parent.apex.server.process('LOAD_HINTS', {}, { dataType: 'text' })
+    .then((response) => {
+      const loadedHints = JSON.parse(response);
+      if (!Array.isArray(loadedHints) || loadedHints.some((hint) => (
+        !hint
+        || !Number.isInteger(Number(hint.hintNumber))
+        || Number(hint.hintNumber) < 1
+        || typeof hint.hint !== 'string'
+        || !hint.hint.trim()
+      ))) {
+        throw new Error('The server returned an invalid hints list.');
+      }
+      hints = loadedHints.map((hint) => ({
+        hintNumber: Number(hint.hintNumber),
+        hint: hint.hint,
+      }));
+      hintButton.hidden = hints.length === 0;
+      hintButton.classList.toggle('hint-trigger--available', hints.length > 0);
+      if (hints.length > 0) {
+        hintButton.setAttribute('aria-label', `Show hint 1 of ${hints.length}`);
+        hintButton.title = `Show hint 1 of ${hints.length}`;
+      }
+    })
+    .catch((error) => addLog(`Hints could not be loaded: ${error.message}`, 'error'));
 }
 
 function loadBoardLayout() {
@@ -1480,6 +1575,7 @@ el.draftSave.after(draftFormatStatus);
 el.draftDiscard.addEventListener('click', discardFunctionDraft);
 el.draftDelete.addEventListener('click', deleteEditingFunction);
 resetWorld(false);
+initializeHints();
 selectObjectTool(selectedObjectTool);
 renderLibrary();
 el.addFunction.disabled = true;
