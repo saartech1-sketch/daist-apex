@@ -209,6 +209,7 @@ button, a { font: inherit; }
 
 .level-copy { min-width: 0; }
 .level-title { display: block; font-size: 1.05rem; font-weight: 800; }
+.level-sheep { display: inline-block; margin-left: 8px; font-size: 1.1rem; line-height: 1; vertical-align: middle; }
 .level-description { display: block; margin-top: 5px; color: #687760; font-size: 0.9rem; line-height: 1.45; }
 .level-stars { display: block; margin-top: 7px; color: #d99b00; font-size: 1rem; letter-spacing: 2px; }
 .level-play { color: #5b8c39; font-size: 1.3rem; font-weight: 800; }

@@ -22,6 +22,10 @@ function renderLevels(levels) {
   }
 
   status.textContent = 'Select a level to begin.';
+  const maxUnlockedStage = levels.reduce(
+    (max, level) => level.locked ? max : Math.max(max, level.stageNumber),
+    0,
+  );
   map.replaceChildren(...levels.map((level, index) => {
     const item = document.createElement('li');
     item.className = 'level-item';
@@ -30,9 +34,10 @@ function renderLevels(levels) {
     button.className = 'level-button';
     button.type = 'button';
     button.disabled = level.locked;
+    const isMaxUnlocked = level.stageNumber === maxUnlockedStage;
     button.setAttribute(
       'aria-label',
-      `${level.locked ? 'Locked' : 'Play'} level ${level.stageNumber}: ${level.name}`,
+      `${level.locked ? 'Locked' : 'Play'} level ${level.stageNumber}: ${level.name}${isMaxUnlocked ? ', farthest unlocked level' : ''}`,
     );
     if (level.locked) item.classList.add('is-locked');
 
@@ -46,6 +51,13 @@ function renderLevels(levels) {
     const title = document.createElement('span');
     title.className = 'level-title';
     title.textContent = level.name;
+    if (isMaxUnlocked) {
+      const sheep = document.createElement('span');
+      sheep.className = 'level-sheep';
+      sheep.textContent = '🐑';
+      sheep.setAttribute('aria-hidden', 'true');
+      title.append(sheep);
+    }
     copy.append(title);
     if (level.description) {
       const description = document.createElement('span');
