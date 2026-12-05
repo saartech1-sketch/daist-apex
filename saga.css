@@ -169,6 +169,23 @@ button, a { font: inherit; }
   box-shadow: 0 10px 24px rgba(48, 76, 33, 0.12);
 }
 
+.level-item.is-locked .level-button,
+.level-item.is-locked .level-button:hover {
+  border-color: #e5e8e1;
+  background: #f5f6f3;
+  color: #788073;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.level-item.is-locked .level-number {
+  background: #9aa194;
+  box-shadow: 0 0 0 2px #d5d9d0;
+}
+
+.level-item.is-locked .level-play { color: #788073; font-size: 0.85rem; }
+
 .level-button:focus-visible {
   outline: 3px solid rgba(79, 122, 52, 0.38);
   outline-offset: 3px;
