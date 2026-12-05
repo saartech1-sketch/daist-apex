@@ -45,6 +45,8 @@ const el = {
   functionDialog: $('add-function-dialog'),
   goalDialog: $('goal-dialog'),
   goalStars: $('goal-stars'),
+  goalRetry: $('goal-retry-btn'),
+  goalContinue: $('goal-continue-btn'),
   speed: $('speed'),
   foodGauge: $('food-gauge'),
   foodValue: $('food-value'),
@@ -74,6 +76,24 @@ const el = {
   library: $('library'),
   goalCode: '',
 };
+
+if (!el.goalRetry || !el.goalContinue) {
+  const form = el.goalDialog.querySelector('form');
+  if (!form) throw new Error('The goal dialog is missing its button form.');
+  if (!el.goalContinue) {
+    el.goalContinue = form.querySelector('button:not(#goal-retry-btn)');
+    if (!el.goalContinue) throw new Error('The goal dialog is missing its Continue button.');
+    el.goalContinue.id = 'goal-continue-btn';
+  }
+  if (!el.goalRetry) {
+    el.goalRetry = document.createElement('button');
+    el.goalRetry.id = 'goal-retry-btn';
+    el.goalRetry.textContent = 'Retry';
+    el.goalContinue.before(el.goalRetry);
+  }
+}
+el.goalRetry.type = 'button';
+el.goalContinue.type = 'button';
 
 const appFilesUrl = window.parent.apex.env.APP_FILES;
 if (!appFilesUrl) throw new Error('APEX application static files URL is unavailable.');
@@ -1426,6 +1446,18 @@ function deleteEditingFunction() {
 }
 
 // ---------- Wiring ----------
+
+el.goalRetry.addEventListener('click', () => el.goalDialog.close());
+el.goalContinue.addEventListener('click', () => {
+  const apexContext = window.parent.apex;
+  if (apexContext?.env?.APP_ID && apexContext?.env?.APP_SESSION) {
+    apexContext.navigation.redirect(
+      `f?p=${apexContext.env.APP_ID}:3:${apexContext.env.APP_SESSION}`,
+    );
+    return;
+  }
+  window.location.assign('saga.html');
+});
 
 el.run.addEventListener('click', () => {
   if (!running) recordPlayPress();

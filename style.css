@@ -291,7 +291,7 @@ textarea { font-family: ui-monospace, Consolas, monospace; font-size: 0.85rem; r
 .goal-dialog::backdrop { background: rgba(20, 30, 16, 0.55); }
 .goal-dialog h2 { margin: 0 0 12px; }
 .goal-stars { margin: 0 0 20px; color: #d99b00; font-size: 2rem; letter-spacing: 4px; }
-.goal-dialog form { display: flex; justify-content: center; }
+.goal-dialog form { display: flex; justify-content: center; gap: 12px; }
 
 
 /* =====================================
