@@ -29,12 +29,7 @@ function renderLevels(levels) {
     const button = document.createElement('button');
     button.className = 'level-button';
     button.type = 'button';
-    button.disabled = level.locked;
-    button.setAttribute(
-      'aria-label',
-      `${level.locked ? 'Locked' : 'Play'} level ${level.stageNumber}: ${level.name}`,
-    );
-    if (level.locked) item.classList.add('is-locked');
+    button.setAttribute('aria-label', `Play level ${level.stageNumber}: ${level.name}`);
 
     const number = document.createElement('span');
     number.className = 'level-number';
@@ -64,11 +59,11 @@ function renderLevels(levels) {
 
     const play = document.createElement('span');
     play.className = 'level-play';
-    play.textContent = level.locked ? 'Locked' : '›';
+    play.textContent = '›';
     play.setAttribute('aria-hidden', 'true');
 
     button.append(number, copy, play);
-    if (!level.locked) button.addEventListener('click', () => openLevel(level.url));
+    button.addEventListener('click', () => openLevel(level.url));
     item.append(button);
     return item;
   }));
@@ -95,7 +90,6 @@ async function loadLevels() {
       || !level.url.trim()
       || (level.description != null && typeof level.description !== 'string')
       || typeof level.finished !== 'boolean'
-      || !['Y', 'N'].includes(level.locked)
       || (level.score != null && (!Number.isInteger(Number(level.score)) || Number(level.score) < 0 || Number(level.score) > 3))
     ))) {
       throw new Error('The server returned an invalid level list.');
@@ -105,7 +99,6 @@ async function loadLevels() {
       stageNumber: Number(level.stageNumber),
       description: level.description || '',
       score: level.score == null ? null : Number(level.score),
-      locked: level.locked === 'Y',
     })));
   } catch (error) {
     showError(`Could not load levels: ${error.message}`);

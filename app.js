@@ -1196,7 +1196,14 @@ async function generate() {
         },
         {
           role: 'user',
-          content: `Verify that this is a valid JavaScript function returning exactly one of "up", "down", "left", "right", "stay", or "sleep".\n\n${data.code}`,
+          content: `Does this function contain valid JavaScript syntax,
+            and does every possible execution path return exactly
+            one of: "up", "down", "left", "right", "stay", "sleep"?
+
+            Ignore logic, runtime API availability, and whether
+            the function achieves its intended goal.
+            \n\n
+            ${data.code}`,
         },
       ];
 
