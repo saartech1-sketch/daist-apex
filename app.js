@@ -689,15 +689,15 @@ async function step() {
           state.status = 'won';
           addLog(`Goal passed with grade ${grade}.`);
           showGoalDialog(grade);
-        }
-        try {
-          await window.parent.apex.server.process(
-            'SAVE_GOAL',
-            { x01: grade },
-            { dataType: 'text' },
-          );
-        } catch (err) {
-          addLog(`Goal score save failed: ${err.message}`, 'error');
+          try {
+            await window.parent.apex.server.process(
+              'SAVE_GOAL',
+              { x01: grade, pageItems: '#P2_LEVEL' },
+              { dataType: 'text' },
+            );
+          } catch (err) {
+            addLog(`Goal score save failed: ${err.message}`, 'error');
+          }
         }
       } else {
         console.debug('[goal] not reached');
