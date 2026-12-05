@@ -132,7 +132,7 @@ button, a { font: inherit; }
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 59px;
+  left: 71px;
   width: 4px;
   border-radius: 4px;
   background: repeating-linear-gradient(to bottom, #b9d497 0 12px, transparent 12px 21px);
@@ -149,7 +149,7 @@ button, a { font: inherit; }
   display: grid;
   width: 100%;
   min-height: 108px;
-  grid-template-columns: 24px 68px minmax(0, 1fr) auto;
+  grid-template-columns: 36px 68px minmax(0, 1fr) auto;
   align-items: center;
   row-gap: 16px;
   column-gap: 0;
@@ -216,7 +216,7 @@ button, a { font: inherit; }
   top: 50%;
   left: 8px;
   transform: translateY(-50%);
-  font-size: 1rem;
+  font-size: 2rem;
   line-height: 1;
   pointer-events: none;
 }
@@ -237,11 +237,11 @@ button, a { font: inherit; }
   .saga-header { padding: 24px 22px; border-radius: 22px; }
   .back-link { margin-bottom: 22px; }
   .journey { margin-top: 14px; padding: 22px 14px; border-radius: 22px; }
-  .level-button { grid-template-columns: 20px 58px minmax(0, 1fr) auto; row-gap: 10px; padding-right: 12px; }
+  .level-button { grid-template-columns: 32px 58px minmax(0, 1fr) auto; row-gap: 10px; padding-right: 12px; }
   .level-copy, .level-play { margin-left: 10px; }
   .level-number { width: 48px; height: 48px; margin-left: 5px; }
-  .level-sheep { left: 2px; font-size: 0.9rem; }
-  .saga-map::before { left: 49px; }
+  .level-sheep { left: 2px; font-size: 1.8rem; }
+  .saga-map::before { left: 61px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
