@@ -132,7 +132,7 @@ button, a { font: inherit; }
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 34px;
+  left: 59px;
   width: 4px;
   border-radius: 4px;
   background: repeating-linear-gradient(to bottom, #b9d497 0 12px, transparent 12px 21px);
@@ -149,9 +149,10 @@ button, a { font: inherit; }
   display: grid;
   width: 100%;
   min-height: 108px;
-  grid-template-columns: 68px minmax(0, 1fr) auto;
+  grid-template-columns: 24px 68px minmax(0, 1fr) auto;
   align-items: center;
-  gap: 16px;
+  row-gap: 16px;
+  column-gap: 0;
   padding: 16px 20px 16px 0;
   border: 1px solid #e0e8d8;
   border-radius: 20px;
@@ -192,6 +193,7 @@ button, a { font: inherit; }
 }
 
 .level-number {
+  grid-column: 2;
   z-index: 1;
   display: grid;
   width: 54px;
@@ -207,12 +209,12 @@ button, a { font: inherit; }
   box-shadow: 0 0 0 2px #b9d497;
 }
 
-.level-copy { min-width: 0; }
+.level-copy { min-width: 0; grid-column: 3; margin-left: 16px; }
 .level-title { display: block; font-size: 1.05rem; font-weight: 800; }
-.level-sheep { display: inline-block; margin-left: 8px; font-size: 1.1rem; line-height: 1; vertical-align: middle; }
+.level-sheep { grid-column: 1; justify-self: center; font-size: 1rem; line-height: 1; }
 .level-description { display: block; margin-top: 5px; color: #687760; font-size: 0.9rem; line-height: 1.45; }
 .level-stars { display: block; margin-top: 7px; color: #d99b00; font-size: 1rem; letter-spacing: 2px; }
-.level-play { color: #5b8c39; font-size: 1.3rem; font-weight: 800; }
+.level-play { grid-column: 4; margin-left: 16px; color: #5b8c39; font-size: 1.3rem; font-weight: 800; }
 
 .empty-state {
   padding: 30px 18px;
@@ -227,9 +229,11 @@ button, a { font: inherit; }
   .saga-header { padding: 24px 22px; border-radius: 22px; }
   .back-link { margin-bottom: 22px; }
   .journey { margin-top: 14px; padding: 22px 14px; border-radius: 22px; }
-  .level-button { grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; padding-right: 12px; }
+  .level-button { grid-template-columns: 20px 58px minmax(0, 1fr) auto; row-gap: 10px; padding-right: 12px; }
+  .level-copy, .level-play { margin-left: 10px; }
   .level-number { width: 48px; height: 48px; margin-left: 5px; }
-  .saga-map::before { left: 29px; }
+  .level-sheep { font-size: 0.9rem; }
+  .saga-map::before { left: 49px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

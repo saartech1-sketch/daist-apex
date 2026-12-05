@@ -41,23 +41,24 @@ function renderLevels(levels) {
     );
     if (level.locked) item.classList.add('is-locked');
 
+    let sheep;
+    if (isMaxUnlocked) {
+      sheep = document.createElement('span');
+      sheep.className = 'level-sheep';
+      sheep.textContent = '🐑';
+      sheep.setAttribute('aria-hidden', 'true');
+    }
+
     const number = document.createElement('span');
     number.className = 'level-number';
-    number.textContent = String(index + 1);
     number.setAttribute('aria-hidden', 'true');
+    number.textContent = String(index + 1);
 
     const copy = document.createElement('span');
     copy.className = 'level-copy';
     const title = document.createElement('span');
     title.className = 'level-title';
     title.textContent = level.name;
-    if (isMaxUnlocked) {
-      const sheep = document.createElement('span');
-      sheep.className = 'level-sheep';
-      sheep.textContent = '🐑';
-      sheep.setAttribute('aria-hidden', 'true');
-      title.append(sheep);
-    }
     copy.append(title);
     if (level.description) {
       const description = document.createElement('span');
@@ -79,6 +80,7 @@ function renderLevels(levels) {
     play.textContent = level.locked ? 'Locked' : '›';
     play.setAttribute('aria-hidden', 'true');
 
+    if (sheep) button.append(sheep);
     button.append(number, copy, play);
     if (!level.locked) button.addEventListener('click', () => openLevel(level.url));
     item.append(button);
