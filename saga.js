@@ -4,13 +4,15 @@
 const status = document.getElementById('saga-status');
 const map = document.getElementById('saga-map');
 const levelCount = document.getElementById('level-count');
+const PREVIOUS_MAX_LEVEL_KEY = 'saga.previousMaxLevel';
+let currentMaxLevel = null;
 
 function showError(message) {
   status.textContent = message;
   status.classList.add('error');
 }
 
-function renderLevels(levels) {
+function renderLevels(levels, maxLevel, previousMaxLevel) {
   levelCount.textContent = `${levels.length} ${levels.length === 1 ? 'level' : 'levels'}`;
   if (levels.length === 0) {
     status.textContent = '';
@@ -22,32 +24,22 @@ function renderLevels(levels) {
   }
 
   status.textContent = 'Select a level to begin.';
-  const maxUnlockedStage = levels.reduce(
-    (max, level) => level.locked ? max : Math.max(max, level.stageNumber),
-    0,
-  );
-  map.replaceChildren(...levels.map((level, index) => {
+  const rowsByStage = new Map();
+  const items = levels.map((level, index) => {
     const item = document.createElement('li');
     item.className = 'level-item';
+    rowsByStage.set(level.stageNumber, item);
 
     const button = document.createElement('button');
     button.className = 'level-button';
     button.type = 'button';
     button.disabled = level.locked;
-    const isMaxUnlocked = level.stageNumber === maxUnlockedStage;
+    const isMaxLevel = level.stageNumber === maxLevel;
     button.setAttribute(
       'aria-label',
-      `${level.locked ? 'Locked' : 'Play'} level ${level.stageNumber}: ${level.name}${isMaxUnlocked ? ', farthest unlocked level' : ''}`,
+      `${level.locked ? 'Locked' : 'Play'} level ${level.stageNumber}: ${level.name}${isMaxLevel ? ', current highest unlocked level' : ''}`,
     );
     if (level.locked) item.classList.add('is-locked');
-
-    let sheep;
-    if (isMaxUnlocked) {
-      sheep = document.createElement('span');
-      sheep.className = 'level-sheep';
-      sheep.textContent = '🐑';
-      sheep.setAttribute('aria-hidden', 'true');
-    }
 
     const number = document.createElement('span');
     number.className = 'level-number';
@@ -80,12 +72,39 @@ function renderLevels(levels) {
     play.textContent = level.locked ? 'Locked' : '›';
     play.setAttribute('aria-hidden', 'true');
 
-    if (sheep) button.append(sheep);
     button.append(number, copy, play);
     if (!level.locked) button.addEventListener('click', () => openLevel(level.url));
     item.append(button);
     return item;
-  }));
+  });
+  map.replaceChildren(...items);
+
+  const previousLevel = levels.some(
+    (level) => level.stageNumber === previousMaxLevel && !level.locked,
+  ) ? previousMaxLevel : maxLevel;
+  const marker = document.createElement('li');
+  marker.className = 'level-marker';
+  marker.setAttribute('aria-hidden', 'true');
+  const sheep = document.createElement('span');
+  sheep.className = 'level-sheep';
+  sheep.textContent = '🐑';
+  marker.append(sheep);
+  map.append(marker);
+
+  const markerPosition = (stageNumber) => {
+    const button = rowsByStage.get(stageNumber).querySelector('.level-button');
+    const mapTop = map.getBoundingClientRect().top;
+    return button.getBoundingClientRect().top - mapTop + button.offsetHeight / 2;
+  };
+  marker.style.top = `${markerPosition(previousLevel)}px`;
+  if (previousLevel !== maxLevel) {
+    const destinationTop = markerPosition(maxLevel);
+    marker.getBoundingClientRect();
+    requestAnimationFrame(() => {
+      marker.classList.add('is-animating');
+      marker.style.top = `${destinationTop}px`;
+    });
+  }
 }
 
 function openLevel(url) {
@@ -94,33 +113,70 @@ function openLevel(url) {
     showError('The level query returned an invalid URL.');
     return;
   }
+  if (currentMaxLevel !== null) {
+    try {
+      sessionStorage.setItem(PREVIOUS_MAX_LEVEL_KEY, String(currentMaxLevel));
+    } catch (error) {
+      console.warn('Could not retain the previous max level for the sheep animation.', error);
+    }
+  }
   apex.navigation.redirect(destination.href);
+}
+
+function consumePreviousMaxLevel() {
+  try {
+    const value = sessionStorage.getItem(PREVIOUS_MAX_LEVEL_KEY);
+    sessionStorage.removeItem(PREVIOUS_MAX_LEVEL_KEY);
+    if (value === null) return null;
+    const previousMaxLevel = Number(value);
+    return Number.isInteger(previousMaxLevel) && previousMaxLevel > 0
+      ? previousMaxLevel
+      : null;
+  } catch (error) {
+    console.warn('Could not read the previous max level for the sheep animation.', error);
+    return null;
+  }
 }
 
 async function loadLevels() {
   try {
     const response = await apex.server.process('LOAD_STAGES', {}, { dataType: 'text' });
-    const levels = JSON.parse(response);
-    if (!Array.isArray(levels) || levels.some((level) => (
-      !level
-      || !Number.isInteger(Number(level.stageNumber))
-      || typeof level.name !== 'string'
-      || typeof level.url !== 'string'
-      || !level.url.trim()
-      || (level.description != null && typeof level.description !== 'string')
-      || typeof level.finished !== 'boolean'
-      || !['Y', 'N'].includes(level.locked)
-      || (level.score != null && (!Number.isInteger(Number(level.score)) || Number(level.score) < 0 || Number(level.score) > 3))
-    ))) {
+    const result = JSON.parse(response);
+    if (!result
+      || !Number.isInteger(Number(result.maxLevel))
+      || Number(result.maxLevel) < 1
+      || !Array.isArray(result.stages)
+      || result.stages.some((level) => (
+        !level
+        || !Number.isInteger(Number(level.stageNumber))
+        || typeof level.name !== 'string'
+        || typeof level.url !== 'string'
+        || !level.url.trim()
+        || (level.description != null && typeof level.description !== 'string')
+        || typeof level.finished !== 'boolean'
+        || !['Y', 'N'].includes(level.locked)
+        || (level.score != null && (!Number.isInteger(Number(level.score)) || Number(level.score) < 0 || Number(level.score) > 3))
+      ))) {
       throw new Error('The server returned an invalid level list.');
     }
-    renderLevels(levels.map((level) => ({
+    const maxLevel = Number(result.maxLevel);
+    const levels = result.stages.map((level) => ({
       ...level,
       stageNumber: Number(level.stageNumber),
       description: level.description || '',
       score: level.score == null ? null : Number(level.score),
       locked: level.locked === 'Y',
-    })));
+    }));
+    if (levels.length > 0 && !levels.some((level) => level.stageNumber === maxLevel && !level.locked)) {
+      throw new Error('The server returned a max level that is not unlocked.');
+    }
+    currentMaxLevel = maxLevel;
+    const previousMaxLevel = consumePreviousMaxLevel();
+    renderLevels(
+      levels,
+      maxLevel,
+      previousMaxLevel !== null && previousMaxLevel < maxLevel ? previousMaxLevel : maxLevel,
+    );
   } catch (error) {
     showError(`Could not load levels: ${error.message}`);
   }
