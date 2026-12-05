@@ -228,10 +228,11 @@ button, a { font: inherit; }
 .level-sheep {
   position: absolute;
   top: 50%;
-  left: 8px;
+  left: 0;
   transform: translateY(-50%);
-  font-size: 2rem;
-  line-height: 1;
+  width: 2rem;
+  height: 2rem;
+  object-fit: contain;
   pointer-events: none;
 }
 .level-description { display: block; margin-top: 5px; color: #687760; font-size: 0.9rem; line-height: 1.45; }
@@ -254,7 +255,7 @@ button, a { font: inherit; }
   .level-button { grid-template-columns: 32px 58px minmax(0, 1fr) auto; row-gap: 10px; padding-right: 12px; }
   .level-copy, .level-play { margin-left: 10px; }
   .level-number { width: 48px; height: 48px; margin-left: 5px; }
-  .level-sheep { left: 2px; font-size: 1.8rem; }
+  .level-sheep { width: 1.8rem; height: 1.8rem; }
   .saga-map::before { left: 61px; }
 }
 

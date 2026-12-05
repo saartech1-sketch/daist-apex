@@ -4,6 +4,7 @@
 const status = document.getElementById('saga-status');
 const map = document.getElementById('saga-map');
 const levelCount = document.getElementById('level-count');
+const sheepImageUrl = new URL('./assets/sheep.png', document.currentScript.src).href;
 const PREVIOUS_MAX_LEVEL_KEY = 'saga.previousMaxLevel';
 let currentMaxLevel = null;
 
@@ -85,9 +86,10 @@ function renderLevels(levels, maxLevel, previousMaxLevel) {
   const marker = document.createElement('li');
   marker.className = 'level-marker';
   marker.setAttribute('aria-hidden', 'true');
-  const sheep = document.createElement('span');
+  const sheep = document.createElement('img');
   sheep.className = 'level-sheep';
-  sheep.textContent = '🐑';
+  sheep.src = sheepImageUrl;
+  sheep.alt = '';
   marker.append(sheep);
   map.append(marker);
 
